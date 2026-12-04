@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Asistencia · NOV 2026</title>
+<title>Dashboard Asistencia · DERMAVAN México</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
@@ -48,6 +48,18 @@
   .col-8{grid-column:span 8}.col-4{grid-column:span 4}.col-6{grid-column:span 6}.col-12{grid-column:span 12}
   @media(max-width:980px){.col-8,.col-4,.col-6{grid-column:span 12}}
   canvas{max-height:280px}
+  
+  /* TOP 5 STYLES */
+  .top-list{display:flex;flex-direction:column;gap:10px}
+  .top-item{display:flex;align-items:center;gap:12px;background:var(--panel2);padding:10px 14px;border-radius:12px;cursor:pointer;transition:0.2s;border:1px solid transparent}
+  .top-item:hover{background:#243553;border-color:var(--line);transform:translateX(4px)}
+  .top-rank{font-weight:900;font-size:1.1rem;color:var(--accent);width:24px;text-align:center}
+  .top-info{flex:1}
+  .top-name{font-weight:700;font-size:0.85rem}
+  .top-dept{font-size:0.7rem;color:var(--muted)}
+  .top-val{font-weight:800;font-size:0.9rem;color:var(--warn)}
+  .top-val.red{color:var(--bad)}
+
   .table-wrap{overflow:auto;border-radius:12px;border:1px solid var(--line);max-height:520px}
   table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:900px}
   thead th{background:#101a2c;color:var(--muted);text-align:left;padding:12px 14px;font-weight:700;position:sticky;top:0;z-index:2;white-space:nowrap}
@@ -87,7 +99,7 @@
   <div class="brand">
     <div class="logo"><i class="fa-solid fa-fingerprint"></i></div>
     <div>
-      <h1>Control de Asistencia · Neoskin</h1>
+      <h1>Control de Asistencia · DERMAVAN México</h1>
       <p>Noviembre 2026 · Horario oficial 09:00 – 18:00</p>
     </div>
   </div>
@@ -117,7 +129,7 @@
   </div>
   <div class="kpi" onclick="abrirDetalle('retardos')">
     <div class="ico c-red"><i class="fa-solid fa-hourglass-end"></i></div>
-    <h3>Retardos (después 09:00)</h3><div class="val" id="kRetardos">—</div><div class="sub">Entrada después de 09:00</div>
+    <h3>Retardos</h3><div class="val" id="kRetardos">—</div><div class="sub">Entrada después de 09:00</div>
   </div>
   <div class="kpi" onclick="abrirDetalle('anticipadas')">
     <div class="ico c-purple"><i class="fa-solid fa-clock-rotate-left"></i></div>
@@ -146,9 +158,21 @@
     <h2><i class="fa-solid fa-clock"></i> Distribución de horas trabajadas</h2>
     <canvas id="chartHoras"></canvas>
   </div>
-  <div class="panel col-6">
-    <h2><i class="fa-solid fa-hourglass-half"></i> Retardos vs. salidas anticipadas</h2>
+  
+  <!-- GRAFICA CLICKEABLE -->
+  <div class="panel col-6" style="cursor:pointer" onclick="abrirDetalle('grafica_cumplimiento')" title="Click para ver el detalle de quiénes fueron">
+    <h2><i class="fa-solid fa-hourglass-half"></i> Retardos vs. salidas anticipadas <span style="font-size:0.65rem;color:var(--accent);margin-left:auto;font-weight:normal">Ver detalle →</span></h2>
     <canvas id="chartCumplimiento"></canvas>
+  </div>
+
+  <!-- NUEVO DASHBOARD TOP 5 -->
+  <div class="panel col-6">
+    <h2><i class="fa-solid fa-ranking-star" style="color:var(--bad)"></i> Top 5 Retardos</h2>
+    <div class="top-list" id="topRetardos"></div>
+  </div>
+  <div class="panel col-6">
+    <h2><i class="fa-solid fa-person-running" style="color:var(--warn)"></i> Top 5 Salidas Anticipadas</h2>
+    <div class="top-list" id="topAnticipadas"></div>
   </div>
 </section>
 
@@ -204,12 +228,13 @@
   </div>
 </div>
 
-<footer>Dashboard generado automáticamente · Datos sincronizados con Google Sheets · Horario 09:00–18:00</footer>
+<footer>Dashboard generado automáticamente · Datos sincronizados con Google Sheets · DERMAVAN México</footer>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbw62gYQbfa4_WlKWWIVSKb7kxv12AYOjSW42LAF-I46-jYndK_QUAEqaXQWUrFlyry-/exec";
 
-let REGISTROS = [];
+let REGISTROS_ORIGINALES = [];
+let REGISTROS = []; // Registros filtrados por periodo
 let CHARTS = {};
 let MODAL_DATA = [];
 let PERIODO = 'all';
@@ -226,22 +251,56 @@ async function cargarDatos(){
   try{
     const res = await fetch(API_URL + "?action=datos&_t=" + Date.now());
     const json = await res.json();
-    REGISTROS = (json.registros||[]).map(r=>{
+    
+    REGISTROS_ORIGINALES = (json.registros||[]).map(r=>{
       const mEnt = toMin(r.entrada), mSal = toMin(r.salida);
       const mOfE = toMin(HORA_ENTRADA), mOfS = toMin(HORA_SALIDA);
       const retardoMin = (mEnt!=null && mEnt>mOfE) ? mEnt-mOfE : 0;
       const anticipMin = (mSal!=null && mSal<mOfS) ? mOfS-mSal : 0;
       return {...r, retardoMin, anticipMin};
     });
-    poblarFiltros();
-    renderKPIs();
-    renderGraficas();
-    renderTabla();
+
+    aplicarPeriodo();
   }catch(e){
     tbody.innerHTML = `<tr><td colspan="11" style="color:var(--bad);padding:30px;text-align:center">
       <i class="fa-solid fa-plug-circle-xmark"></i> No se pudo conectar con el servicio.<br>
       <small>Verifica la implementación del Web App.</small></td></tr>`;
   }
+}
+
+// FILTRADO GLOBAL POR PERIODO (Hoy / 7 días / Todo)
+function aplicarPeriodo() {
+  const hoy = new Date();
+  const yyyymmdd = d => d.toISOString().slice(0,10);
+  
+  let desde = '', hasta = '';
+  
+  if (PERIODO === 'hoy') {
+    desde = yyyymmdd(hoy);
+    hasta = yyyymmdd(hoy);
+  } else if (PERIODO === 'semana') {
+    const h7 = new Date(hoy); h7.setDate(h7.getDate() - 7);
+    desde = yyyymmdd(h7);
+    hasta = yyyymmdd(hoy);
+  }
+
+  // Actualizamos los inputs del filtro
+  document.getElementById('fDesde').value = desde;
+  document.getElementById('fHasta').value = hasta;
+
+  // Filtramos la data maestra
+  REGISTROS = REGISTROS_ORIGINALES.filter(r => {
+    if (desde && r.fecha < desde) return false;
+    if (hasta && r.fecha > hasta) return false;
+    return true;
+  });
+
+  // Refrescamos TODO el dashboard
+  poblarFiltros();
+  renderKPIs();
+  renderGraficas();
+  renderTop5(); // <-- NUEVO DASHBOARD
+  renderTabla();
 }
 
 function renderKPIs(){
@@ -261,6 +320,48 @@ function renderKPIs(){
   document.getElementById('kAnticipadas').textContent = anticipadas;
   document.getElementById('kIncompletas').textContent = incompletas;
   document.getElementById('kPromedio').textContent  = prom.toFixed(1)+' h';
+}
+
+// NUEVO: Renderiza el Top 5 de retardos y anticipadas
+function renderTop5() {
+  const mapRet = {};
+  const mapAnt = {};
+  
+  REGISTROS.forEach(r => {
+    if (!mapRet[r.id]) mapRet[r.id] = { nombre: normNombre(r), depto: r.departamento, count: 0, minutos: 0 };
+    if (!mapAnt[r.id]) mapAnt[r.id] = { nombre: normNombre(r), depto: r.departamento, count: 0, minutos: 0 };
+    
+    if (r.retardoMin > 0) { mapRet[r.id].count++; mapRet[r.id].minutos += r.retardoMin; }
+    if (r.anticipMin > 0) { mapAnt[r.id].count++; mapAnt[r.id].minutos += r.anticipMin; }
+  });
+
+  const topRet = Object.values(mapRet).filter(x=>x.count>0).sort((a,b)=>b.count-a.count || b.minutos-a.minutos).slice(0,5);
+  const topAnt = Object.values(mapAnt).filter(x=>x.count>0).sort((a,b)=>b.count-a.count || b.minutos-a.minutos).slice(0,5);
+
+  const htmlRet = topRet.length ? topRet.map((t,i) => `
+    <div class="top-item" onclick="abrirDetalle('retardos_emp', '${t.nombre}')">
+      <div class="top-rank">#${i+1}</div>
+      <div class="top-info">
+        <div class="top-name">${t.nombre}</div>
+        <div class="top-dept">${t.depto}</div>
+      </div>
+      <div class="top-val red">${t.count} días<br><span style="font-size:0.65rem;color:var(--muted)">${t.minutos} min</span></div>
+    </div>
+  `).join('') : '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:10px">Sin retardos en este periodo</div>';
+  
+  const htmlAnt = topAnt.length ? topAnt.map((t,i) => `
+    <div class="top-item" onclick="abrirDetalle('anticipadas_emp', '${t.nombre}')">
+      <div class="top-rank">#${i+1}</div>
+      <div class="top-info">
+        <div class="top-name">${t.nombre}</div>
+        <div class="top-dept">${t.depto}</div>
+      </div>
+      <div class="top-val">${t.count} días<br><span style="font-size:0.65rem;color:var(--muted)">${t.minutos} min</span></div>
+    </div>
+  `).join('') : '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:10px">Sin anticipadas en este periodo</div>';
+
+  document.getElementById('topRetardos').innerHTML = htmlRet;
+  document.getElementById('topAnticipadas').innerHTML = htmlAnt;
 }
 
 function renderGraficas(){
@@ -340,14 +441,21 @@ function renderGraficas(){
 function poblarFiltros(){
   const dSel = document.getElementById('fDepto');
   const cSel = document.getElementById('fCargo');
+  // Conservar el valor actual si existe
+  const valD = dSel.value, valC = cSel.value;
+  
   dSel.innerHTML = '<option value="">Todos los departamentos</option>';
   cSel.innerHTML = '<option value="">Todos los cargos</option>';
+  
   [...new Set(REGISTROS.map(r=>r.departamento))].sort().forEach(d=>{
     dSel.innerHTML += `<option value="${d}">${d}</option>`;
   });
   [...new Set(REGISTROS.map(r=>r.cargo))].sort().forEach(c=>{
     cSel.innerHTML += `<option value="${c}">${c}</option>`;
   });
+  
+  if(valD) dSel.value = valD;
+  if(valC) cSel.value = valC;
 }
 
 function filtroGlobal(){
@@ -371,7 +479,7 @@ function filtroGlobal(){
 
 function renderTabla(){
   const filtrados = filtroGlobal();
-  document.getElementById('countTabla').innerHTML = `Mostrando <b>${filtrados.length}</b> de ${REGISTROS.length}`;
+  document.getElementById('countTabla').innerHTML = `Mostrando <b>${filtrados.length}</b> de ${REGISTROS.length} (periodo)`;
   const tbody = document.getElementById('tbody');
   if(!filtrados.length){
     tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:30px;color:var(--muted)">Sin resultados</td></tr>';
@@ -397,9 +505,13 @@ function renderTabla(){
   }).join('');
 }
 
-function abrirDetalle(tipo){
-  const R = filtroGlobal();
-  let titulo="", sub="", head=[], rows=[];
+function abrirDetalle(tipo, filtroNombre = null){
+  let R = filtroGlobal();
+  if(filtroNombre) {
+    R = R.filter(r => normNombre(r) === filtroNombre);
+  }
+  
+  let titulo="", sub="", head=[], rows=[], pdfTipo=tipo;
 
   if(tipo==='empleados'){
     titulo = "Empleados activos";
@@ -440,12 +552,28 @@ function abrirDetalle(tipo){
     head = ['Empleado','Departamento','Fecha','Entrada','Minutos de retardo'];
     rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.entrada, `+${r.retardoMin} min`]);
   }
+  else if(tipo==='retardos_emp'){
+    titulo = `Retardos de ${filtroNombre}`;
+    MODAL_DATA = R.filter(r=>r.retardoMin>0);
+    sub = `${MODAL_DATA.length} retardos`;
+    head = ['Empleado','Departamento','Fecha','Entrada','Minutos de retardo'];
+    rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.entrada, `+${r.retardoMin} min`]);
+    pdfTipo = 'retardos';
+  }
   else if(tipo==='anticipadas'){
     titulo = "Salidas anticipadas (antes de 18:00)";
     MODAL_DATA = R.filter(r=>r.anticipMin>0);
     sub = `${MODAL_DATA.length} salidas anticipadas`;
     head = ['Empleado','Departamento','Fecha','Salida','Minutos antes'];
     rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.salida, `-${r.anticipMin} min`]);
+  }
+  else if(tipo==='anticipadas_emp'){
+    titulo = `Salidas anticipadas de ${filtroNombre}`;
+    MODAL_DATA = R.filter(r=>r.anticipMin>0);
+    sub = `${MODAL_DATA.length} salidas anticipadas`;
+    head = ['Empleado','Departamento','Fecha','Salida','Minutos antes'];
+    rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.salida, `-${r.anticipMin} min`]);
+    pdfTipo = 'anticipadas';
   }
   else if(tipo==='incompletas'){
     titulo = "Jornadas incompletas";
@@ -470,6 +598,20 @@ function abrirDetalle(tipo){
     head = ['Empleado','Departamento','Días','Horas totales','Promedio'];
     rows = MODAL_DATA.map(e=>[e.nombre, e.depto, e.dias, e.suma.toFixed(2)+' h', e.prom.toFixed(2)+' h']);
   }
+  // CLICK EN LA GRAFICA "Retardos vs salidas anticipadas"
+  else if(tipo==='grafica_cumplimiento'){
+    titulo = "Detalle de Retardos y Salidas Anticipadas";
+    MODAL_DATA = R.filter(r => r.retardoMin>0 || r.anticipMin>0);
+    sub = `${MODAL_DATA.length} eventos (retardos y anticipadas)`;
+    head = ['Empleado','Departamento','Fecha','Entrada','Salida','Tipo'];
+    rows = MODAL_DATA.map(r => {
+      let tipoStr = [];
+      if(r.retardoMin>0) tipoStr.push(`<span class="pill p-bad">Retardo +${r.retardoMin}m</span>`);
+      if(r.anticipMin>0) tipoStr.push(`<span class="pill p-warn">Anticipada -${r.anticipMin}m</span>`);
+      return [normNombre(r), r.departamento, r.fecha, r.entrada||'—', r.salida||'—', tipoStr.join(' ')];
+    });
+    pdfTipo = 'general'; // O usa un tipo especial si lo deseas
+  }
 
   document.getElementById('modalTitle').textContent = titulo;
   document.getElementById('modalSub').textContent = sub;
@@ -478,14 +620,15 @@ function abrirDetalle(tipo){
     ? rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')
     : `<tr><td colspan="${head.length}" style="text-align:center;padding:30px;color:var(--muted)">Sin registros con ese criterio</td></tr>`;
   document.getElementById('modalBg').classList.add('show');
-  window.MODAL_TIPO = tipo;
+  
+  window.MODAL_TIPO = pdfTipo; 
 }
 
 function cerrarModal(){
   document.getElementById('modalBg').classList.remove('show');
 }
 
-/* ================== PDF (descarga forzada) ================== */
+/* ================== PDF ================== */
 async function descargarPDF(tipo){
   const tipoReal = tipo || 'general';
   const btn = document.getElementById(tipoReal==='general' ? 'btnPdfGeneral' : 'btnPdfModal');
@@ -501,7 +644,6 @@ async function descargarPDF(tipo){
       throw new Error(json.error || 'No se pudo generar el PDF');
     }
 
-    // Usar la URL de descarga directa de Drive
     const a = document.createElement('a');
     a.href = json.downloadUrl;
     a.target = '_blank';
@@ -530,25 +672,15 @@ function exportarCSVModal(){
   a.click();
 }
 
+/* ================== PERIODO ================== */
 document.getElementById('periodo').addEventListener('click', e=>{
   if(e.target.tagName!=='BUTTON') return;
   [...e.currentTarget.children].forEach(b=>b.classList.remove('active'));
   e.target.classList.add('active');
   PERIODO = e.target.dataset.p;
-  const hoy = new Date();
-  const yyyymmdd = d=>d.toISOString().slice(0,10);
-  if(PERIODO==='hoy'){
-    document.getElementById('fDesde').value = yyyymmdd(hoy);
-    document.getElementById('fHasta').value = yyyymmdd(hoy);
-  } else if(PERIODO==='semana'){
-    const h7 = new Date(hoy); h7.setDate(h7.getDate()-7);
-    document.getElementById('fDesde').value = yyyymmdd(h7);
-    document.getElementById('fHasta').value = yyyymmdd(hoy);
-  } else {
-    document.getElementById('fDesde').value = '';
-    document.getElementById('fHasta').value = '';
-  }
-  renderTabla();
+  
+  // En lugar de solo filtrar la tabla, re-ejecutamos TODO el dashboard
+  aplicarPeriodo();
 });
 
 cargarDatos();
