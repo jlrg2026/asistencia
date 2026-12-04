@@ -22,11 +22,11 @@
   .brand p{font-size:.8rem;color:var(--muted)}
   .toolbar{display:flex;gap:10px;flex-wrap:wrap}
   .btn{border:none;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+  .btn:disabled{opacity:.7;cursor:wait}
   .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b1220;box-shadow:0 8px 22px rgba(56,189,248,.35)}
-  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-primary:hover:not(:disabled){transform:translateY(-2px)}
   .btn-ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
-  .btn-ghost:hover{background:#243553}
-  /* KPI cards — CLICKABLES */
+  .btn-ghost:hover:not(:disabled){background:#243553}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
   .kpi{background:linear-gradient(160deg,var(--panel),#101a2c);border:1px solid var(--line);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;cursor:pointer;transition:.2s;text-align:left}
   .kpi:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 26px rgba(56,189,248,.18)}
@@ -41,7 +41,6 @@
   .c-orange{background:rgba(245,158,11,.15);color:var(--warn)}
   .c-red{background:rgba(239,68,68,.15);color:var(--bad)}
   .c-purple{background:rgba(129,140,248,.15);color:var(--accent2)}
-  /* grids */
   .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:20px}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
   .panel h2{font-size:.95rem;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
@@ -49,7 +48,6 @@
   .col-8{grid-column:span 8}.col-4{grid-column:span 4}.col-6{grid-column:span 6}.col-12{grid-column:span 12}
   @media(max-width:980px){.col-8,.col-4,.col-6{grid-column:span 12}}
   canvas{max-height:280px}
-  /* tabla */
   .table-wrap{overflow:auto;border-radius:12px;border:1px solid var(--line);max-height:520px}
   table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:900px}
   thead th{background:#101a2c;color:var(--muted);text-align:left;padding:12px 14px;font-weight:700;position:sticky;top:0;z-index:2;white-space:nowrap}
@@ -65,11 +63,9 @@
   .filters input:focus,.filters select:focus{border-color:var(--accent)}
   .filters .count{margin-left:auto;color:var(--muted);font-size:.78rem}
   .filters .count b{color:var(--accent)}
-  /* loading */
   .loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px;color:var(--muted);font-size:.9rem}
   .spinner{width:18px;height:18px;border:3px solid #2a3a5a;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  /* MODAL */
   .modal-bg{position:fixed;inset:0;background:rgba(2,8,20,.72);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:30px 20px;z-index:100;overflow:auto}
   .modal-bg.show{display:flex}
   .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;width:min(1200px,100%);padding:22px;box-shadow:var(--shadow)}
@@ -80,7 +76,6 @@
   .close:hover{background:#243553}
   .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 0}
-  /* toggle periodo */
   .periodo{display:flex;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px}
   .periodo button{border:none;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;font-weight:700;font-size:.8rem;cursor:pointer}
   .periodo button.active{background:var(--accent);color:#0b1220}
@@ -103,11 +98,10 @@
       <button data-p="semana">7 días</button>
     </div>
     <button class="btn btn-ghost" onclick="cargarDatos()"><i class="fa-solid fa-rotate"></i> Actualizar</button>
-    <button class="btn btn-primary" onclick="reportePDF('general')"><i class="fa-solid fa-file-pdf"></i> Reporte General</button>
+    <button class="btn btn-primary" id="btnPdfGeneral" onclick="descargarPDF('general')"><i class="fa-solid fa-file-pdf"></i> Reporte General</button>
   </div>
 </header>
 
-<!-- KPIs clickeables -->
 <section class="kpis" id="kpis">
   <div class="kpi" onclick="abrirDetalle('empleados')">
     <div class="ico c-blue"><i class="fa-solid fa-users"></i></div>
@@ -123,7 +117,7 @@
   </div>
   <div class="kpi" onclick="abrirDetalle('retardos')">
     <div class="ico c-red"><i class="fa-solid fa-hourglass-end"></i></div>
-    <h3>Retardos (>{9:00} h)</h3><div class="val" id="kRetardos">—</div><div class="sub">Entrada después de 09:00</div>
+    <h3>Retardos (después 09:00)</h3><div class="val" id="kRetardos">—</div><div class="sub">Entrada después de 09:00</div>
   </div>
   <div class="kpi" onclick="abrirDetalle('anticipadas')">
     <div class="ico c-purple"><i class="fa-solid fa-clock-rotate-left"></i></div>
@@ -139,7 +133,6 @@
   </div>
 </section>
 
-<!-- charts -->
 <section class="grid">
   <div class="panel col-8">
     <h2><i class="fa-solid fa-chart-line"></i> Entradas y salidas por día</h2>
@@ -159,7 +152,6 @@
   </div>
 </section>
 
-<!-- tabla detalle global -->
 <section class="panel">
   <h2><i class="fa-solid fa-table-list"></i> Detalle global de registros</h2>
   <div class="filters">
@@ -190,7 +182,6 @@
   </div>
 </section>
 
-<!-- MODAL -->
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrarModal()">
   <div class="modal">
     <div class="modal-head">
@@ -201,7 +192,7 @@
       <button class="close" onclick="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-primary" onclick="reportePDFModal()"><i class="fa-solid fa-file-pdf"></i> Descargar PDF de este detalle</button>
+      <button class="btn btn-primary" id="btnPdfModal" onclick="descargarPDF(window.MODAL_TIPO || 'general')"><i class="fa-solid fa-file-pdf"></i> Descargar PDF de este detalle</button>
       <button class="btn btn-ghost" onclick="exportarCSVModal()"><i class="fa-solid fa-file-csv"></i> Exportar CSV</button>
     </div>
     <div class="table-wrap" style="max-height:60vh">
@@ -216,7 +207,6 @@
 <footer>Dashboard generado automáticamente · Datos sincronizados con Google Sheets · Horario 09:00–18:00</footer>
 
 <script>
-/* ================== CONFIG ================== */
 const API_URL = "https://script.google.com/macros/s/AKfycbw62gYQbfa4_WlKWWIVSKb7kxv12AYOjSW42LAF-I46-jYndK_QUAEqaXQWUrFlyry-/exec";
 
 let REGISTROS = [];
@@ -227,17 +217,14 @@ let PERIODO = 'all';
 const HORA_ENTRADA = "09:00";
 const HORA_SALIDA  = "18:00";
 
-/* ================== UTIL ================== */
 const toMin = t => { if(!t) return null; const m = String(t).match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
-const fmt = h => h==null?'—':String(h).padStart(5,'0');
 const normNombre = r => `${r.nombre} ${r.apellido}`.trim();
 
-/* ================== CARGA ================== */
 async function cargarDatos(){
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '<tr><td colspan="11"><div class="loading"><div class="spinner"></div> Cargando…</div></td></tr>';
   try{
-    const res = await fetch(API_URL + "?action=datos");
+    const res = await fetch(API_URL + "?action=datos&_t=" + Date.now());
     const json = await res.json();
     REGISTROS = (json.registros||[]).map(r=>{
       const mEnt = toMin(r.entrada), mSal = toMin(r.salida);
@@ -257,7 +244,6 @@ async function cargarDatos(){
   }
 }
 
-/* ================== KPIs ================== */
 function renderKPIs(){
   const empleados = new Set(REGISTROS.map(r=>r.id)).size;
   const entradas  = REGISTROS.filter(r=>r.entrada).length;
@@ -277,7 +263,6 @@ function renderKPIs(){
   document.getElementById('kPromedio').textContent  = prom.toFixed(1)+' h';
 }
 
-/* ================== GRÁFICAS ================== */
 function renderGraficas(){
   const dias = [...new Set(REGISTROS.map(r=>r.fecha))].sort();
   const entradasPorDia = dias.map(d=>REGISTROS.filter(r=>r.fecha===d && r.entrada).length);
@@ -352,7 +337,6 @@ function renderGraficas(){
   });
 }
 
-/* ================== FILTROS + TABLA ================== */
 function poblarFiltros(){
   const dSel = document.getElementById('fDepto');
   const cSel = document.getElementById('fCargo');
@@ -413,7 +397,6 @@ function renderTabla(){
   }).join('');
 }
 
-/* ================== DETALLES (MODAL) ================== */
 function abrirDetalle(tipo){
   const R = filtroGlobal();
   let titulo="", sub="", head=[], rows=[];
@@ -488,7 +471,6 @@ function abrirDetalle(tipo){
     rows = MODAL_DATA.map(e=>[e.nombre, e.depto, e.dias, e.suma.toFixed(2)+' h', e.prom.toFixed(2)+' h']);
   }
 
-  // pintar modal
   document.getElementById('modalTitle').textContent = titulo;
   document.getElementById('modalSub').textContent = sub;
   document.getElementById('modalThead').innerHTML = '<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>';
@@ -503,23 +485,46 @@ function cerrarModal(){
   document.getElementById('modalBg').classList.remove('show');
 }
 
-/* ================== PDF ================== */
-function reportePDF(tipo){
-  const tipoReal = tipo || window.MODAL_TIPO || 'general';
-  const url = API_URL + "?action=pdf&tipo=" + encodeURIComponent(tipoReal);
-  window.open(url, "_blank");
-}
-function reportePDFModal(){ reportePDF(window.MODAL_TIPO); }
+/* ================== PDF (descarga real) ================== */
+async function descargarPDF(tipo){
+  const tipoReal = tipo || 'general';
+  const btn = document.getElementById(tipoReal==='general' ? 'btnPdfGeneral' : 'btnPdfModal');
+  const htmlOrig = btn ? btn.innerHTML : null;
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando…'; }
 
-/* ================== CSV ================== */
+  try {
+    const url = API_URL + "?action=pdf&tipo=" + encodeURIComponent(tipoReal) + "&_t=" + Date.now();
+    const res = await fetch(url);
+    const json = await res.json();
+
+    if (!json.ok || !json.pdfUrl) {
+      throw new Error(json.error || 'No se pudo generar el PDF');
+    }
+
+    const a = document.createElement('a');
+    a.href = json.pdfUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.download = json.nombre || ('reporte_' + tipoReal + '.pdf');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (err) {
+    try {
+      window.open(API_URL + "?action=pdf&tipo=" + encodeURIComponent(tipoReal), "_blank");
+    } catch (_) {
+      alert('No se pudo generar el PDF:\n' + err.message);
+    }
+  } finally {
+    if (btn && htmlOrig) { btn.disabled = false; btn.innerHTML = htmlOrig; }
+  }
+}
+
 function exportarCSVModal(){
   if(!MODAL_DATA.length){ alert('Sin datos para exportar'); return; }
   const headers = [...document.querySelectorAll('#modalThead th')].map(th=>th.textContent);
   const csv = [headers.join(','),
-    ...MODAL_DATA.map(row=>{
-      // Reusa la misma lógica de la tabla
-      return Object.values(row).map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',');
-    })
+    ...MODAL_DATA.map(row=>Object.values(row).map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','))
   ].join('\n');
   const blob = new Blob(["\uFEFF"+csv],{type:'text/csv;charset=utf-8;'});
   const a = document.createElement('a');
@@ -528,13 +533,11 @@ function exportarCSVModal(){
   a.click();
 }
 
-/* ================== PERIODO ================== */
 document.getElementById('periodo').addEventListener('click', e=>{
   if(e.target.tagName!=='BUTTON') return;
   [...e.currentTarget.children].forEach(b=>b.classList.remove('active'));
   e.target.classList.add('active');
   PERIODO = e.target.dataset.p;
-  // filtro por fecha hoy/7días
   const hoy = new Date();
   const yyyymmdd = d=>d.toISOString().slice(0,10);
   if(PERIODO==='hoy'){
@@ -551,7 +554,6 @@ document.getElementById('periodo').addEventListener('click', e=>{
   renderTabla();
 });
 
-/* ================== INIT ================== */
 cargarDatos();
 </script>
 </body>
