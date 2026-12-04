@@ -485,7 +485,7 @@ function cerrarModal(){
   document.getElementById('modalBg').classList.remove('show');
 }
 
-/* ================== PDF (descarga real) ================== */
+/* ================== PDF (descarga forzada) ================== */
 async function descargarPDF(tipo){
   const tipoReal = tipo || 'general';
   const btn = document.getElementById(tipoReal==='general' ? 'btnPdfGeneral' : 'btnPdfModal');
@@ -497,12 +497,13 @@ async function descargarPDF(tipo){
     const res = await fetch(url);
     const json = await res.json();
 
-    if (!json.ok || !json.pdfUrl) {
+    if (!json.ok || !json.downloadUrl) {
       throw new Error(json.error || 'No se pudo generar el PDF');
     }
 
+    // Usar la URL de descarga directa de Drive
     const a = document.createElement('a');
-    a.href = json.pdfUrl;
+    a.href = json.downloadUrl;
     a.target = '_blank';
     a.rel = 'noopener';
     a.download = json.nombre || ('reporte_' + tipoReal + '.pdf');
@@ -510,11 +511,7 @@ async function descargarPDF(tipo){
     a.click();
     document.body.removeChild(a);
   } catch (err) {
-    try {
-      window.open(API_URL + "?action=pdf&tipo=" + encodeURIComponent(tipoReal), "_blank");
-    } catch (_) {
-      alert('No se pudo generar el PDF:\n' + err.message);
-    }
+    alert('Error al generar PDF:\n' + err.message);
   } finally {
     if (btn && htmlOrig) { btn.disabled = false; btn.innerHTML = htmlOrig; }
   }
