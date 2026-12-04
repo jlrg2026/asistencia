@@ -49,7 +49,6 @@
   @media(max-width:980px){.col-8,.col-4,.col-6{grid-column:span 12}}
   canvas{max-height:280px}
   
-  /* TOP 5 STYLES */
   .top-list{display:flex;flex-direction:column;gap:10px}
   .top-item{display:flex;align-items:center;gap:12px;background:var(--panel2);padding:10px 14px;border-radius:12px;cursor:pointer;transition:0.2s;border:1px solid transparent}
   .top-item:hover{background:#243553;border-color:var(--line);transform:translateX(4px)}
@@ -57,7 +56,7 @@
   .top-info{flex:1}
   .top-name{font-weight:700;font-size:0.85rem}
   .top-dept{font-size:0.7rem;color:var(--muted)}
-  .top-val{font-weight:800;font-size:0.9rem;color:var(--warn)}
+  .top-val{font-weight:800;font-size:0.9rem;color:var(--warn);text-align:right}
   .top-val.red{color:var(--bad)}
 
   .table-wrap{overflow:auto;border-radius:12px;border:1px solid var(--line);max-height:520px}
@@ -159,13 +158,11 @@
     <canvas id="chartHoras"></canvas>
   </div>
   
-  <!-- GRAFICA CLICKEABLE -->
   <div class="panel col-6" style="cursor:pointer" onclick="abrirDetalle('grafica_cumplimiento')" title="Click para ver el detalle de quiénes fueron">
     <h2><i class="fa-solid fa-hourglass-half"></i> Retardos vs. salidas anticipadas <span style="font-size:0.65rem;color:var(--accent);margin-left:auto;font-weight:normal">Ver detalle →</span></h2>
     <canvas id="chartCumplimiento"></canvas>
   </div>
 
-  <!-- NUEVO DASHBOARD TOP 5 -->
   <div class="panel col-6">
     <h2><i class="fa-solid fa-ranking-star" style="color:var(--bad)"></i> Top 5 Retardos</h2>
     <div class="top-list" id="topRetardos"></div>
@@ -234,7 +231,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbw62gYQbfa4_WlKWWIVSKb7kxv12AYOjSW42LAF-I46-jYndK_QUAEqaXQWUrFlyry-/exec";
 
 let REGISTROS_ORIGINALES = [];
-let REGISTROS = []; // Registros filtrados por periodo
+let REGISTROS = []; 
 let CHARTS = {};
 let MODAL_DATA = [];
 let PERIODO = 'all';
@@ -242,7 +239,13 @@ let PERIODO = 'all';
 const HORA_ENTRADA = "09:00";
 const HORA_SALIDA  = "18:00";
 
-const toMin = t => { if(!t) return null; const m = String(t).match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
+// Convierte "09:07:39" o "Sat Dec 30 1899 09:07:39 GMT..." a minutos
+const toMin = t => { 
+  if(!t) return null; 
+  const m = String(t).match(/(\d{1,2}):(\d{2})/); 
+  return m?(+m[1])*60+(+m[2]):null; 
+};
+
 const normNombre = r => `${r.nombre} ${r.apellido}`.trim();
 
 async function cargarDatos(){
@@ -268,7 +271,6 @@ async function cargarDatos(){
   }
 }
 
-// FILTRADO GLOBAL POR PERIODO (Hoy / 7 días / Todo)
 function aplicarPeriodo() {
   const hoy = new Date();
   const yyyymmdd = d => d.toISOString().slice(0,10);
@@ -284,22 +286,19 @@ function aplicarPeriodo() {
     hasta = yyyymmdd(hoy);
   }
 
-  // Actualizamos los inputs del filtro
   document.getElementById('fDesde').value = desde;
   document.getElementById('fHasta').value = hasta;
 
-  // Filtramos la data maestra
   REGISTROS = REGISTROS_ORIGINALES.filter(r => {
     if (desde && r.fecha < desde) return false;
     if (hasta && r.fecha > hasta) return false;
     return true;
   });
 
-  // Refrescamos TODO el dashboard
   poblarFiltros();
   renderKPIs();
   renderGraficas();
-  renderTop5(); // <-- NUEVO DASHBOARD
+  renderTop5(); 
   renderTabla();
 }
 
@@ -322,7 +321,6 @@ function renderKPIs(){
   document.getElementById('kPromedio').textContent  = prom.toFixed(1)+' h';
 }
 
-// NUEVO: Renderiza el Top 5 de retardos y anticipadas
 function renderTop5() {
   const mapRet = {};
   const mapAnt = {};
@@ -441,7 +439,6 @@ function renderGraficas(){
 function poblarFiltros(){
   const dSel = document.getElementById('fDepto');
   const cSel = document.getElementById('fCargo');
-  // Conservar el valor actual si existe
   const valD = dSel.value, valC = cSel.value;
   
   dSel.innerHTML = '<option value="">Todos los departamentos</option>';
@@ -598,7 +595,6 @@ function abrirDetalle(tipo, filtroNombre = null){
     head = ['Empleado','Departamento','Días','Horas totales','Promedio'];
     rows = MODAL_DATA.map(e=>[e.nombre, e.depto, e.dias, e.suma.toFixed(2)+' h', e.prom.toFixed(2)+' h']);
   }
-  // CLICK EN LA GRAFICA "Retardos vs salidas anticipadas"
   else if(tipo==='grafica_cumplimiento'){
     titulo = "Detalle de Retardos y Salidas Anticipadas";
     MODAL_DATA = R.filter(r => r.retardoMin>0 || r.anticipMin>0);
@@ -610,7 +606,7 @@ function abrirDetalle(tipo, filtroNombre = null){
       if(r.anticipMin>0) tipoStr.push(`<span class="pill p-warn">Anticipada -${r.anticipMin}m</span>`);
       return [normNombre(r), r.departamento, r.fecha, r.entrada||'—', r.salida||'—', tipoStr.join(' ')];
     });
-    pdfTipo = 'general'; // O usa un tipo especial si lo deseas
+    pdfTipo = 'general'; 
   }
 
   document.getElementById('modalTitle').textContent = titulo;
@@ -628,7 +624,6 @@ function cerrarModal(){
   document.getElementById('modalBg').classList.remove('show');
 }
 
-/* ================== PDF ================== */
 async function descargarPDF(tipo){
   const tipoReal = tipo || 'general';
   const btn = document.getElementById(tipoReal==='general' ? 'btnPdfGeneral' : 'btnPdfModal');
@@ -672,14 +667,11 @@ function exportarCSVModal(){
   a.click();
 }
 
-/* ================== PERIODO ================== */
 document.getElementById('periodo').addEventListener('click', e=>{
   if(e.target.tagName!=='BUTTON') return;
   [...e.currentTarget.children].forEach(b=>b.classList.remove('active'));
   e.target.classList.add('active');
   PERIODO = e.target.dataset.p;
-  
-  // En lugar de solo filtrar la tabla, re-ejecutamos TODO el dashboard
   aplicarPeriodo();
 });
 
