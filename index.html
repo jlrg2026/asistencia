@@ -8,63 +8,82 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root{
-    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --txt:#e2e8f0;
-    --muted:#94a3b8; --accent:#38bdf8; --accent2:#818cf8;
+    --bg:#0b1220; --panel:#162033; --panel2:#1e2b44; --line:#243553;
+    --txt:#e6eefc; --muted:#8aa0c2; --accent:#38bdf8; --accent2:#818cf8;
     --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --radius:16px;
+    --shadow:0 12px 32px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at 20% 0%,#1e293b 0%,#0f172a 60%);color:var(--txt);min-height:100vh;padding:24px}
-  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at 15% -10%,#1e293b 0%,#0b1220 55%);color:var(--txt);min-height:100vh;padding:22px}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
   .brand{display:flex;align-items:center;gap:14px}
-  .brand .logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:22px;color:#0f172a}
-  .brand h1{font-size:1.35rem;font-weight:700}
+  .brand .logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:24px;color:#0b1220;box-shadow:var(--shadow)}
+  .brand h1{font-size:1.35rem;font-weight:800;letter-spacing:.2px}
   .brand p{font-size:.8rem;color:var(--muted)}
   .toolbar{display:flex;gap:10px;flex-wrap:wrap}
-  .btn{border:none;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:600;font-size:.85rem;display:inline-flex;align-items:center;gap:8px;transition:.2s}
-  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0f172a}
-  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(56,189,248,.35)}
-  .btn-ghost{background:var(--panel2);color:var(--txt);border:1px solid #334155}
-  .btn-ghost:hover{background:#334155}
-  /* KPI cards */
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:24px}
-  .kpi{background:linear-gradient(160deg,var(--panel),#162132);border:1px solid #2b3a52;border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
-  .kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(56,189,248,.08)}
-  .kpi .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;margin-bottom:12px}
-  .kpi h3{font-size:.78rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
-  .kpi .val{font-size:1.9rem;font-weight:800;margin-top:4px}
-  .kpi .sub{font-size:.72rem;color:var(--muted);margin-top:6px}
+  .btn{border:none;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b1220;box-shadow:0 8px 22px rgba(56,189,248,.35)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+  .btn-ghost:hover{background:#243553}
+  /* KPI cards — CLICKABLES */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+  .kpi{background:linear-gradient(160deg,var(--panel),#101a2c);border:1px solid var(--line);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;cursor:pointer;transition:.2s;text-align:left}
+  .kpi:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 26px rgba(56,189,248,.18)}
+  .kpi::after{content:"ver detalle →";position:absolute;right:12px;top:12px;font-size:.62rem;color:var(--accent);opacity:0;transition:.2s}
+  .kpi:hover::after{opacity:1}
+  .kpi .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:18px;margin-bottom:10px}
+  .kpi h3{font-size:.74rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .kpi .val{font-size:1.9rem;font-weight:900;margin-top:4px}
+  .kpi .sub{font-size:.7rem;color:var(--muted);margin-top:6px}
   .c-blue{background:rgba(56,189,248,.15);color:var(--accent)}
   .c-green{background:rgba(34,197,94,.15);color:var(--ok)}
   .c-orange{background:rgba(245,158,11,.15);color:var(--warn)}
   .c-red{background:rgba(239,68,68,.15);color:var(--bad)}
   .c-purple{background:rgba(129,140,248,.15);color:var(--accent2)}
-  /* grid panels */
-  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:24px}
-  .panel{background:var(--panel);border:1px solid #2b3a52;border-radius:var(--radius);padding:20px}
-  .panel h2{font-size:.95rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  /* grids */
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:20px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .panel h2{font-size:.95rem;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
   .panel h2 i{color:var(--accent)}
-  .col-8{grid-column:span 8}
-  .col-4{grid-column:span 4}
-  .col-12{grid-column:span 12}
-  @media(max-width:980px){.col-8,.col-4{grid-column:span 12}}
+  .col-8{grid-column:span 8}.col-4{grid-column:span 4}.col-6{grid-column:span 6}.col-12{grid-column:span 12}
+  @media(max-width:980px){.col-8,.col-4,.col-6{grid-column:span 12}}
   canvas{max-height:280px}
-  /* table */
-  .table-wrap{overflow:auto;border-radius:12px;border:1px solid #2b3a52}
-  table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:820px}
-  thead th{background:#1a2740;color:var(--muted);text-align:left;padding:12px 14px;font-weight:600;position:sticky;top:0;white-space:nowrap}
-  tbody td{padding:11px 14px;border-top:1px solid #24324a;white-space:nowrap}
-  tbody tr:hover{background:#1c2a42}
-  .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.7rem;font-weight:700}
+  /* tabla */
+  .table-wrap{overflow:auto;border-radius:12px;border:1px solid var(--line);max-height:520px}
+  table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:900px}
+  thead th{background:#101a2c;color:var(--muted);text-align:left;padding:12px 14px;font-weight:700;position:sticky;top:0;z-index:2;white-space:nowrap}
+  tbody td{padding:10px 14px;border-top:1px solid #1f2d47;white-space:nowrap}
+  tbody tr:hover{background:#182540}
+  .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.3px}
   .p-ok{background:rgba(34,197,94,.15);color:var(--ok)}
   .p-warn{background:rgba(245,158,11,.15);color:var(--warn)}
   .p-bad{background:rgba(239,68,68,.15);color:var(--bad)}
-  .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-  .filters input,.filters select{background:var(--panel2);border:1px solid #334155;color:var(--txt);padding:10px 14px;border-radius:12px;font-size:.85rem;outline:none}
+  .p-info{background:rgba(56,189,248,.15);color:var(--accent)}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .filters input,.filters select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:12px;font-size:.85rem;outline:none;min-width:150px}
   .filters input:focus,.filters select:focus{border-color:var(--accent)}
+  .filters .count{margin-left:auto;color:var(--muted);font-size:.78rem}
+  .filters .count b{color:var(--accent)}
+  /* loading */
   .loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px;color:var(--muted);font-size:.9rem}
-  .spinner{width:18px;height:18px;border:3px solid #334155;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+  .spinner{width:18px;height:18px;border:3px solid #2a3a5a;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  /* MODAL */
+  .modal-bg{position:fixed;inset:0;background:rgba(2,8,20,.72);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:30px 20px;z-index:100;overflow:auto}
+  .modal-bg.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;width:min(1200px,100%);padding:22px;box-shadow:var(--shadow)}
+  .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .modal-head h3{font-size:1.15rem;font-weight:800}
+  .modal-head p{color:var(--muted);font-size:.82rem;margin-top:4px}
+  .close{background:var(--panel2);border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:1rem}
+  .close:hover{background:#243553}
+  .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px 0}
+  /* toggle periodo */
+  .periodo{display:flex;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px}
+  .periodo button{border:none;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;font-weight:700;font-size:.8rem;cursor:pointer}
+  .periodo button.active{background:var(--accent);color:#0b1220}
 </style>
 </head>
 <body>
@@ -73,26 +92,54 @@
   <div class="brand">
     <div class="logo"><i class="fa-solid fa-fingerprint"></i></div>
     <div>
-      <h1>Control de Asistencia</h1>
-      <p>Neoskin · Noviembre 2026</p>
+      <h1>Control de Asistencia · Neoskin</h1>
+      <p>Noviembre 2026 · Horario oficial 09:00 – 18:00</p>
     </div>
   </div>
   <div class="toolbar">
+    <div class="periodo" id="periodo">
+      <button data-p="all" class="active">Todo</button>
+      <button data-p="hoy">Hoy</button>
+      <button data-p="semana">7 días</button>
+    </div>
     <button class="btn btn-ghost" onclick="cargarDatos()"><i class="fa-solid fa-rotate"></i> Actualizar</button>
-    <button class="btn btn-primary" onclick="generarPDF()"><i class="fa-solid fa-file-pdf"></i> Reporte PDF</button>
+    <button class="btn btn-primary" onclick="reportePDF('general')"><i class="fa-solid fa-file-pdf"></i> Reporte General</button>
   </div>
 </header>
 
-<!-- KPIs -->
+<!-- KPIs clickeables -->
 <section class="kpis" id="kpis">
-  <div class="kpi"><div class="ico c-blue"><i class="fa-solid fa-users"></i></div><h3>Empleados</h3><div class="val" id="kEmpleados">—</div><div class="sub">Activos en el periodo</div></div>
-  <div class="kpi"><div class="ico c-green"><i class="fa-solid fa-right-to-bracket"></i></div><h3>Entradas registradas</h3><div class="val" id="kEntradas">—</div><div class="sub">Primer checado del día</div></div>
-  <div class="kpi"><div class="ico c-orange"><i class="fa-solid fa-right-from-bracket"></i></div><h3>Salidas registradas</h3><div class="val" id="kSalidas">—</div><div class="sub">Último checado del día</div></div>
-  <div class="kpi"><div class="ico c-red"><i class="fa-solid fa-triangle-exclamation"></i></div><h3>Jornadas incompletas</h3><div class="val" id="kIncompletas">—</div><div class="sub">Sin par entrada/salida</div></div>
-  <div class="kpi"><div class="ico c-purple"><i class="fa-solid fa-clock"></i></div><h3>Promedio horas</h3><div class="val" id="kPromedio">—</div><div class="sub">Por jornada completa</div></div>
+  <div class="kpi" onclick="abrirDetalle('empleados')">
+    <div class="ico c-blue"><i class="fa-solid fa-users"></i></div>
+    <h3>Empleados</h3><div class="val" id="kEmpleados">—</div><div class="sub">Activos en el periodo</div>
+  </div>
+  <div class="kpi" onclick="abrirDetalle('entradas')">
+    <div class="ico c-green"><i class="fa-solid fa-right-to-bracket"></i></div>
+    <h3>Entradas registradas</h3><div class="val" id="kEntradas">—</div><div class="sub">Primer checado del día</div>
+  </div>
+  <div class="kpi" onclick="abrirDetalle('salidas')">
+    <div class="ico c-orange"><i class="fa-solid fa-right-from-bracket"></i></div>
+    <h3>Salidas registradas</h3><div class="val" id="kSalidas">—</div><div class="sub">Último checado del día</div>
+  </div>
+  <div class="kpi" onclick="abrirDetalle('retardos')">
+    <div class="ico c-red"><i class="fa-solid fa-hourglass-end"></i></div>
+    <h3>Retardos (>{9:00} h)</h3><div class="val" id="kRetardos">—</div><div class="sub">Entrada después de 09:00</div>
+  </div>
+  <div class="kpi" onclick="abrirDetalle('anticipadas')">
+    <div class="ico c-purple"><i class="fa-solid fa-clock-rotate-left"></i></div>
+    <h3>Salidas anticipadas</h3><div class="val" id="kAnticipadas">—</div><div class="sub">Salida antes de 18:00</div>
+  </div>
+  <div class="kpi" onclick="abrirDetalle('incompletas')">
+    <div class="ico c-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h3>Jornadas incompletas</h3><div class="val" id="kIncompletas">—</div><div class="sub">Sin par entrada/salida</div>
+  </div>
+  <div class="kpi" onclick="abrirDetalle('promedio')">
+    <div class="ico c-blue"><i class="fa-solid fa-stopwatch"></i></div>
+    <h3>Promedio horas</h3><div class="val" id="kPromedio">—</div><div class="sub">Por jornada completa</div>
+  </div>
 </section>
 
-<!-- Charts -->
+<!-- charts -->
 <section class="grid">
   <div class="panel col-8">
     <h2><i class="fa-solid fa-chart-line"></i> Entradas y salidas por día</h2>
@@ -107,76 +154,116 @@
     <canvas id="chartHoras"></canvas>
   </div>
   <div class="panel col-6">
-    <h2><i class="fa-solid fa-user-clock"></i> Top empleados por checadas</h2>
-    <canvas id="chartTop"></canvas>
+    <h2><i class="fa-solid fa-hourglass-half"></i> Retardos vs. salidas anticipadas</h2>
+    <canvas id="chartCumplimiento"></canvas>
   </div>
 </section>
 
-<!-- Detalle -->
+<!-- tabla detalle global -->
 <section class="panel">
-  <h2><i class="fa-solid fa-table-list"></i> Detalle de registros</h2>
+  <h2><i class="fa-solid fa-table-list"></i> Detalle global de registros</h2>
   <div class="filters">
     <input type="text" id="fBuscar" placeholder="🔍 Buscar empleado…" oninput="renderTabla()">
     <select id="fDepto" onchange="renderTabla()"><option value="">Todos los departamentos</option></select>
+    <select id="fCargo" onchange="renderTabla()"><option value="">Todos los cargos</option></select>
     <select id="fEstado" onchange="renderTabla()">
       <option value="">Todos los estados</option>
       <option value="ok">Jornada completa</option>
       <option value="warn">Incompleta</option>
       <option value="bad">Sin salida</option>
     </select>
+    <input type="date" id="fDesde" onchange="renderTabla()">
+    <input type="date" id="fHasta" onchange="renderTabla()">
+    <span class="count" id="countTabla">—</span>
   </div>
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>#</th><th>Empleado</th><th>Departamento</th><th>Cargo</th>
-          <th>Fecha</th><th>Checadas</th><th>Entrada</th><th>Salida</th>
-          <th>Horas</th><th>Estado</th>
-        </tr>
-      </thead>
+      <thead><tr>
+        <th>#</th><th>Empleado</th><th>Departamento</th><th>Cargo</th>
+        <th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th>
+        <th>Retardo</th><th>Anticipada</th><th>Estado</th>
+      </tr></thead>
       <tbody id="tbody">
-        <tr><td colspan="10"><div class="loading"><div class="spinner"></div> Cargando datos…</div></td></tr>
+        <tr><td colspan="11"><div class="loading"><div class="spinner"></div> Cargando…</div></td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<footer>Dashboard generado automáticamente · Datos sincronizados con Google Sheets</footer>
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">Detalle</h3>
+        <p id="modalSub">—</p>
+      </div>
+      <button class="close" onclick="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="reportePDFModal()"><i class="fa-solid fa-file-pdf"></i> Descargar PDF de este detalle</button>
+      <button class="btn btn-ghost" onclick="exportarCSVModal()"><i class="fa-solid fa-file-csv"></i> Exportar CSV</button>
+    </div>
+    <div class="table-wrap" style="max-height:60vh">
+      <table>
+        <thead id="modalThead"></thead>
+        <tbody id="modalTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer>Dashboard generado automáticamente · Datos sincronizados con Google Sheets · Horario 09:00–18:00</footer>
 
 <script>
-/* ============================================================
-   CONFIGURACIÓN: URL del Web App de Apps Script
-   Pega aquí la URL que te da "Implementar > Nueva implementación"
-   ============================================================ */
+/* ================== CONFIG ================== */
 const API_URL = "https://script.google.com/macros/s/AKfycbw62gYQbfa4_WlKWWIVSKb7kxv12AYOjSW42LAF-I46-jYndK_QUAEqaXQWUrFlyry-/exec";
 
 let REGISTROS = [];
 let CHARTS = {};
+let MODAL_DATA = [];
+let PERIODO = 'all';
 
-/* ---------- Carga de datos ---------- */
+const HORA_ENTRADA = "09:00";
+const HORA_SALIDA  = "18:00";
+
+/* ================== UTIL ================== */
+const toMin = t => { if(!t) return null; const m = String(t).match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
+const fmt = h => h==null?'—':String(h).padStart(5,'0');
+const normNombre = r => `${r.nombre} ${r.apellido}`.trim();
+
+/* ================== CARGA ================== */
 async function cargarDatos(){
   const tbody = document.getElementById('tbody');
-  tbody.innerHTML = '<tr><td colspan="10"><div class="loading"><div class="spinner"></div> Cargando datos…</div></td></tr>';
+  tbody.innerHTML = '<tr><td colspan="11"><div class="loading"><div class="spinner"></div> Cargando…</div></td></tr>';
   try{
     const res = await fetch(API_URL + "?action=datos");
     const json = await res.json();
-    REGISTROS = json.registros || [];
+    REGISTROS = (json.registros||[]).map(r=>{
+      const mEnt = toMin(r.entrada), mSal = toMin(r.salida);
+      const mOfE = toMin(HORA_ENTRADA), mOfS = toMin(HORA_SALIDA);
+      const retardoMin = (mEnt!=null && mEnt>mOfE) ? mEnt-mOfE : 0;
+      const anticipMin = (mSal!=null && mSal<mOfS) ? mOfS-mSal : 0;
+      return {...r, retardoMin, anticipMin};
+    });
     poblarFiltros();
     renderKPIs();
     renderGraficas();
     renderTabla();
   }catch(e){
-    tbody.innerHTML = `<tr><td colspan="10" style="color:var(--bad);padding:30px;text-align:center">
+    tbody.innerHTML = `<tr><td colspan="11" style="color:var(--bad);padding:30px;text-align:center">
       <i class="fa-solid fa-plug-circle-xmark"></i> No se pudo conectar con el servicio.<br>
-      <small>Configura API_URL con la URL de tu Web App de Apps Script.</small></td></tr>`;
+      <small>Verifica la implementación del Web App.</small></td></tr>`;
   }
 }
 
-/* ---------- KPIs ---------- */
+/* ================== KPIs ================== */
 function renderKPIs(){
   const empleados = new Set(REGISTROS.map(r=>r.id)).size;
   const entradas  = REGISTROS.filter(r=>r.entrada).length;
   const salidas   = REGISTROS.filter(r=>r.salida).length;
+  const retardos  = REGISTROS.filter(r=>r.retardoMin>0).length;
+  const anticipadas = REGISTROS.filter(r=>r.anticipMin>0).length;
   const incompletas = REGISTROS.filter(r=>r.estado!=='ok').length;
   const validas = REGISTROS.filter(r=>r.horas>0);
   const prom = validas.length ? (validas.reduce((a,r)=>a+r.horas,0)/validas.length) : 0;
@@ -184,11 +271,13 @@ function renderKPIs(){
   document.getElementById('kEmpleados').textContent = empleados;
   document.getElementById('kEntradas').textContent  = entradas;
   document.getElementById('kSalidas').textContent   = salidas;
+  document.getElementById('kRetardos').textContent  = retardos;
+  document.getElementById('kAnticipadas').textContent = anticipadas;
   document.getElementById('kIncompletas').textContent = incompletas;
   document.getElementById('kPromedio').textContent  = prom.toFixed(1)+' h';
 }
 
-/* ---------- Gráficas ---------- */
+/* ================== GRÁFICAS ================== */
 function renderGraficas(){
   const dias = [...new Set(REGISTROS.map(r=>r.fecha))].sort();
   const entradasPorDia = dias.map(d=>REGISTROS.filter(r=>r.fecha===d && r.entrada).length);
@@ -207,11 +296,15 @@ function renderGraficas(){
     else buckets['10+ h']++;
   });
 
-  const top = {};
-  REGISTROS.forEach(r=>{ top[r.nombre] = (top[r.nombre]||0)+1; });
-  const topArr = Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const cumple = dias.map(d=>{
+    const regs = REGISTROS.filter(r=>r.fecha===d);
+    return {
+      ret: regs.filter(r=>r.retardoMin>0).length,
+      ant: regs.filter(r=>r.anticipMin>0).length
+    };
+  });
 
-  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.color = '#8aa0c2';
   Chart.defaults.font.family = 'Segoe UI';
 
   CHARTS.dia?.destroy();
@@ -219,10 +312,11 @@ function renderGraficas(){
     type:'bar',
     data:{ labels:dias.map(d=>d.slice(5)),
       datasets:[
-        {label:'Entradas',data:entradasPorDia,backgroundColor:'rgba(56,189,248,.7)',borderRadius:6},
-        {label:'Salidas', data:salidasPorDia, backgroundColor:'rgba(129,140,248,.7)',borderRadius:6}
+        {label:'Entradas',data:entradasPorDia,backgroundColor:'rgba(56,189,248,.75)',borderRadius:6},
+        {label:'Salidas', data:salidasPorDia, backgroundColor:'rgba(129,140,248,.75)',borderRadius:6}
       ]},
-    options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,grid:{color:'#24324a'}},x:{grid:{display:false}}}}
+    options:{responsive:true,plugins:{legend:{position:'bottom'}},
+      scales:{y:{beginAtZero:true,grid:{color:'#243553'}},x:{grid:{display:false}}}}
   });
 
   CHARTS.depto?.destroy();
@@ -240,45 +334,63 @@ function renderGraficas(){
     type:'bar',
     data:{ labels:Object.keys(buckets),
       datasets:[{label:'Jornadas',data:Object.values(buckets),
-        backgroundColor:'rgba(34,197,94,.6)',borderRadius:6}]},
-    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#24324a'}},x:{grid:{display:false}}}}
+        backgroundColor:'rgba(34,197,94,.65)',borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,grid:{color:'#243553'}},x:{grid:{display:false}}}}
   });
 
-  CHARTS.top?.destroy();
-  CHARTS.top = new Chart(document.getElementById('chartTop'),{
-    type:'bar',
-    data:{ labels:topArr.map(t=>t[0].split(' ')[0]),
-      datasets:[{label:'Checadas',data:topArr.map(t=>t[1]),
-        backgroundColor:'rgba(245,158,11,.7)',borderRadius:6}]},
-    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},
-      scales:{x:{beginAtZero:true,grid:{color:'#24324a'}},y:{grid:{display:false}}}}
+  CHARTS.cump?.destroy();
+  CHARTS.cump = new Chart(document.getElementById('chartCumplimiento'),{
+    type:'line',
+    data:{ labels:dias.map(d=>d.slice(5)),
+      datasets:[
+        {label:'Retardos',data:cumple.map(c=>c.ret),borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.15)',fill:true,tension:.35},
+        {label:'Salidas anticipadas',data:cumple.map(c=>c.ant),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.15)',fill:true,tension:.35}
+      ]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}},
+      scales:{y:{beginAtZero:true,grid:{color:'#243553'}},x:{grid:{display:false}}}}
   });
 }
 
-/* ---------- Filtros y tabla ---------- */
+/* ================== FILTROS + TABLA ================== */
 function poblarFiltros(){
-  const sel = document.getElementById('fDepto');
-  sel.innerHTML = '<option value="">Todos los departamentos</option>';
+  const dSel = document.getElementById('fDepto');
+  const cSel = document.getElementById('fCargo');
+  dSel.innerHTML = '<option value="">Todos los departamentos</option>';
+  cSel.innerHTML = '<option value="">Todos los cargos</option>';
   [...new Set(REGISTROS.map(r=>r.departamento))].sort().forEach(d=>{
-    sel.innerHTML += `<option value="${d}">${d}</option>`;
+    dSel.innerHTML += `<option value="${d}">${d}</option>`;
+  });
+  [...new Set(REGISTROS.map(r=>r.cargo))].sort().forEach(c=>{
+    cSel.innerHTML += `<option value="${c}">${c}</option>`;
+  });
+}
+
+function filtroGlobal(){
+  const q = document.getElementById('fBuscar').value.toLowerCase();
+  const d = document.getElementById('fDepto').value;
+  const c = document.getElementById('fCargo').value;
+  const e = document.getElementById('fEstado').value;
+  const desde = document.getElementById('fDesde').value;
+  const hasta = document.getElementById('fHasta').value;
+
+  return REGISTROS.filter(r=>{
+    if(q && !(normNombre(r).toLowerCase().includes(q))) return false;
+    if(d && r.departamento!==d) return false;
+    if(c && r.cargo!==c) return false;
+    if(e && r.estado!==e) return false;
+    if(desde && r.fecha<desde) return false;
+    if(hasta && r.fecha>hasta) return false;
+    return true;
   });
 }
 
 function renderTabla(){
-  const q = document.getElementById('fBuscar').value.toLowerCase();
-  const d = document.getElementById('fDepto').value;
-  const e = document.getElementById('fEstado').value;
-
-  const filtrados = REGISTROS.filter(r=>{
-    const okQ = !q || (r.nombre+' '+r.apellido).toLowerCase().includes(q);
-    const okD = !d || r.departamento===d;
-    const okE = !e || r.estado===e;
-    return okQ && okD && okE;
-  });
-
+  const filtrados = filtroGlobal();
+  document.getElementById('countTabla').innerHTML = `Mostrando <b>${filtrados.length}</b> de ${REGISTROS.length}`;
   const tbody = document.getElementById('tbody');
   if(!filtrados.length){
-    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--muted)">Sin resultados</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:30px;color:var(--muted)">Sin resultados</td></tr>';
     return;
   }
   tbody.innerHTML = filtrados.map((r,i)=>{
@@ -287,25 +399,159 @@ function renderTabla(){
                : '<span class="pill p-bad">Sin salida</span>';
     return `<tr>
       <td>${i+1}</td>
-      <td><strong>${r.nombre} ${r.apellido}</strong></td>
+      <td><strong>${normNombre(r)}</strong></td>
       <td>${r.departamento}</td>
       <td>${r.cargo}</td>
       <td>${r.fecha}</td>
-      <td>${r.checadas}</td>
       <td>${r.entrada||'—'}</td>
       <td>${r.salida||'—'}</td>
       <td>${r.horas>0?r.horas.toFixed(2)+' h':'—'}</td>
+      <td>${r.retardoMin>0?`<span class="pill p-bad">+${r.retardoMin} min</span>`:'—'}</td>
+      <td>${r.anticipMin>0?`<span class="pill p-warn">-${r.anticipMin} min</span>`:'—'}</td>
       <td>${pill}</td>
     </tr>`;
   }).join('');
 }
 
-/* ---------- PDF ---------- */
-function generarPDF(){
-  window.open(API_URL + "?action=pdf", "_blank");
+/* ================== DETALLES (MODAL) ================== */
+function abrirDetalle(tipo){
+  const R = filtroGlobal();
+  let titulo="", sub="", head=[], rows=[];
+
+  if(tipo==='empleados'){
+    titulo = "Empleados activos";
+    const map = {};
+    R.forEach(r=>{
+      const k = r.id;
+      if(!map[k]) map[k] = {id:r.id, nombre:normNombre(r), depto:r.departamento, cargo:r.cargo, dias:0, horas:0, retardos:0, anticipadas:0};
+      map[k].dias++;
+      map[k].horas += r.horas;
+      if(r.retardoMin>0) map[k].retardos++;
+      if(r.anticipMin>0) map[k].anticipadas++;
+    });
+    MODAL_DATA = Object.values(map).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+    sub = `${MODAL_DATA.length} empleados`;
+    head = ['ID','Empleado','Departamento','Cargo','Días','Horas totales','Retardos','Salidas anticipadas'];
+    rows = MODAL_DATA.map(e=>[
+      e.id, e.nombre, e.depto, e.cargo, e.dias, e.horas.toFixed(2)+' h', e.retardos, e.anticipadas
+    ]);
+  }
+  else if(tipo==='entradas'){
+    titulo = "Entradas registradas";
+    MODAL_DATA = R.filter(r=>r.entrada);
+    sub = `${MODAL_DATA.length} registros`;
+    head = ['Empleado','Departamento','Fecha','Entrada','Retardo'];
+    rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.entrada, r.retardoMin>0?`+${r.retardoMin} min`:'A tiempo']);
+  }
+  else if(tipo==='salidas'){
+    titulo = "Salidas registradas";
+    MODAL_DATA = R.filter(r=>r.salida);
+    sub = `${MODAL_DATA.length} registros`;
+    head = ['Empleado','Departamento','Fecha','Salida','Anticipada'];
+    rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.salida, r.anticipMin>0?`-${r.anticipMin} min`:'A tiempo']);
+  }
+  else if(tipo==='retardos'){
+    titulo = "Retardos (entrada después de 09:00)";
+    MODAL_DATA = R.filter(r=>r.retardoMin>0);
+    sub = `${MODAL_DATA.length} retardos`;
+    head = ['Empleado','Departamento','Fecha','Entrada','Minutos de retardo'];
+    rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.entrada, `+${r.retardoMin} min`]);
+  }
+  else if(tipo==='anticipadas'){
+    titulo = "Salidas anticipadas (antes de 18:00)";
+    MODAL_DATA = R.filter(r=>r.anticipMin>0);
+    sub = `${MODAL_DATA.length} salidas anticipadas`;
+    head = ['Empleado','Departamento','Fecha','Salida','Minutos antes'];
+    rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.salida, `-${r.anticipMin} min`]);
+  }
+  else if(tipo==='incompletas'){
+    titulo = "Jornadas incompletas";
+    MODAL_DATA = R.filter(r=>r.estado!=='ok');
+    sub = `${MODAL_DATA.length} registros`;
+    head = ['Empleado','Departamento','Fecha','Entrada','Salida','Estado'];
+    rows = MODAL_DATA.map(r=>[normNombre(r), r.departamento, r.fecha, r.entrada||'—', r.salida||'—',
+      r.estado==='warn'?'Incompleta':'Sin salida']);
+  }
+  else if(tipo==='promedio'){
+    titulo = "Promedio de horas por empleado";
+    const map = {};
+    R.forEach(r=>{
+      if(!r.horas) return;
+      const k = normNombre(r);
+      if(!map[k]) map[k] = {nombre:k, depto:r.departamento, suma:0, dias:0};
+      map[k].suma += r.horas; map[k].dias++;
+    });
+    MODAL_DATA = Object.values(map).map(e=>({...e, prom:e.suma/e.dias}));
+    MODAL_DATA.sort((a,b)=>b.prom-a.prom);
+    sub = `${MODAL_DATA.length} empleados con jornadas válidas`;
+    head = ['Empleado','Departamento','Días','Horas totales','Promedio'];
+    rows = MODAL_DATA.map(e=>[e.nombre, e.depto, e.dias, e.suma.toFixed(2)+' h', e.prom.toFixed(2)+' h']);
+  }
+
+  // pintar modal
+  document.getElementById('modalTitle').textContent = titulo;
+  document.getElementById('modalSub').textContent = sub;
+  document.getElementById('modalThead').innerHTML = '<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+  document.getElementById('modalTbody').innerHTML = rows.length
+    ? rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')
+    : `<tr><td colspan="${head.length}" style="text-align:center;padding:30px;color:var(--muted)">Sin registros con ese criterio</td></tr>`;
+  document.getElementById('modalBg').classList.add('show');
+  window.MODAL_TIPO = tipo;
 }
 
-/* ---------- Init ---------- */
+function cerrarModal(){
+  document.getElementById('modalBg').classList.remove('show');
+}
+
+/* ================== PDF ================== */
+function reportePDF(tipo){
+  const tipoReal = tipo || window.MODAL_TIPO || 'general';
+  const url = API_URL + "?action=pdf&tipo=" + encodeURIComponent(tipoReal);
+  window.open(url, "_blank");
+}
+function reportePDFModal(){ reportePDF(window.MODAL_TIPO); }
+
+/* ================== CSV ================== */
+function exportarCSVModal(){
+  if(!MODAL_DATA.length){ alert('Sin datos para exportar'); return; }
+  const headers = [...document.querySelectorAll('#modalThead th')].map(th=>th.textContent);
+  const csv = [headers.join(','),
+    ...MODAL_DATA.map(row=>{
+      // Reusa la misma lógica de la tabla
+      return Object.values(row).map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',');
+    })
+  ].join('\n');
+  const blob = new Blob(["\uFEFF"+csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `detalle_${window.MODAL_TIPO||'asistencia'}.csv`;
+  a.click();
+}
+
+/* ================== PERIODO ================== */
+document.getElementById('periodo').addEventListener('click', e=>{
+  if(e.target.tagName!=='BUTTON') return;
+  [...e.currentTarget.children].forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  PERIODO = e.target.dataset.p;
+  // filtro por fecha hoy/7días
+  const hoy = new Date();
+  const yyyymmdd = d=>d.toISOString().slice(0,10);
+  if(PERIODO==='hoy'){
+    document.getElementById('fDesde').value = yyyymmdd(hoy);
+    document.getElementById('fHasta').value = yyyymmdd(hoy);
+  } else if(PERIODO==='semana'){
+    const h7 = new Date(hoy); h7.setDate(h7.getDate()-7);
+    document.getElementById('fDesde').value = yyyymmdd(h7);
+    document.getElementById('fHasta').value = yyyymmdd(hoy);
+  } else {
+    document.getElementById('fDesde').value = '';
+    document.getElementById('fHasta').value = '';
+  }
+  renderTabla();
+});
+
+/* ================== INIT ================== */
 cargarDatos();
 </script>
 </body>
